@@ -2,65 +2,24 @@ import { useEffect, useState } from 'react';
 import { database } from '../../cam-database/database';
 import type { Cam } from '../../cam-database/types';
 import { inventoryItem } from '../../storage';
+import { findComparableCams } from './find-comparable-cams';
 
 type ComparisonPopupProps = {
   id: string;
 };
 
 export default function ComparisonPopup({ id }: ComparisonPopupProps) {
-  const [displayCam, setDisplayCam] = useState<Cam>();
+  const displayCam = database.cams.find((cam) => cam.id === id);
   const [camsInRange, setCamsInRange] = useState<Cam[]>([]);
   const [ownsCam, setOwnsCam] = useState<boolean>(false);
 
-  const fetchData = async (id: string): Promise<void> => {
-    const cam = database.cams.find((cam) => cam.id === id);
-    if (cam) {
-      setDisplayCam(cam);
-    }
-  };
-
-  const fetchCamsOfSimilarSize = async () => {
-    let userOwnsCam = false;
-
+  useEffect(() => {
+    if (!displayCam) return;
     inventoryItem.getValue().then((ids) => {
-      const currentInventory = database.cams.filter((cam) =>
-        ids.includes(cam.id)
-      );
-
-      if (displayCam) {
-        for (const cam of currentInventory) {
-          console.log(cam);
-          if (
-            cam.model_id !== displayCam.model_id &&
-            Math.abs(cam.size.inches.min - displayCam.size.inches.min) <=
-              displayCam.size.inches.min * 0.25 &&
-            Math.abs(cam.size.inches.max - displayCam.size.inches.max) <=
-              displayCam.size.inches.max * 0.25 &&
-            Math.abs(cam.size.inches.min - displayCam.size.inches.min) <=
-              cam.size.inches.min * 0.25 &&
-            Math.abs(cam.size.inches.max - displayCam.size.inches.max) <=
-              cam.size.inches.max * 0.25
-          ) {
-            console.log(cam);
-            setCamsInRange((prev) => [...prev, cam]);
-          }
-          if (cam.id === displayCam.id) {
-            userOwnsCam = true;
-          }
-          setOwnsCam(userOwnsCam);
-        }
-      }
+      const inventory = database.cams.filter((cam) => ids.includes(cam.id));
+      setCamsInRange(findComparableCams(displayCam, inventory));
+      setOwnsCam(ids.includes(displayCam.id));
     });
-  };
-
-  useEffect(() => {
-    fetchData(id);
-  }, [id]);
-
-  useEffect(() => {
-    if (displayCam) {
-      fetchCamsOfSimilarSize();
-    }
   }, [displayCam]);
 
   return (

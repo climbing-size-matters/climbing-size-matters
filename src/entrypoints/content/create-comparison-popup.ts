@@ -23,6 +23,7 @@ function showComparisonPopup(targetElement: HTMLElement): void {
   const above = roomAbove > roomBelow;
 
   popupContainer = document.createElement('div');
+  popupContainer.setAttribute('role', 'tooltip');
   popupContainer.style.position = 'absolute';
   popupContainer.style.zIndex = '1000';
   popupContainer.style.width = `${popupWidth}px`;

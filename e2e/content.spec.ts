@@ -3,9 +3,9 @@ import { test, expect } from './fixtures';
 // The saved Epinephrine page's Protection section mentions "#4" twice:
 // "Set of cams from fingers to #4" and "bigger than a #4 camalot"
 test('highlights cams on a route page', async ({ routePage }) => {
-  const highlights = routePage.locator('[data-cam="highlight"]');
+  const highlights = routePage.getByText('#4', { exact: true });
 
-  await expect(highlights).toHaveText(['#4', '#4']);
+  await expect(highlights).toHaveCount(2);
   for (const highlight of await highlights.all()) {
     // BD C4 #4's color (gray)
     await expect(highlight).toHaveCSS('background-color', 'rgb(155, 161, 183)');
@@ -24,29 +24,28 @@ test.describe('comparison popup', () => {
   test('hovering a cam shows it in a popup, leaving hides it', async ({
     routePage,
   }) => {
-    const cam = routePage.locator('[data-cam="highlight"]').first();
+    const cam = routePage.getByText('#4', { exact: true }).first();
+    const popup = routePage.getByRole('tooltip');
 
     await cam.hover();
-    await expect(routePage.getByText('Displayed:')).toBeVisible();
-    await expect(routePage.getByText('C4 (2019)')).toBeVisible();
+    await expect(popup.getByText('Displayed:')).toBeVisible();
+    await expect(popup.getByText('C4 (2019)')).toBeVisible();
     // four_c4 is in the inventory
-    await expect(routePage.getByText('(Got it!)')).toBeVisible();
+    await expect(popup.getByText('(Got it!)')).toBeVisible();
     // No other model is within 25% of a C4 #4
     await expect(
-      routePage.getByText('None of your gear is a similar size.')
+      popup.getByText('None of your gear is a similar size.')
     ).toBeVisible();
 
     await routePage.mouse.move(0, 0);
-    await expect(routePage.getByText('Displayed:')).toHaveCount(0);
+    await expect(popup).toHaveCount(0);
   });
 
   test('the popup opens on the side of the cam with more room', async ({
     routePage,
   }) => {
-    const cam = routePage.locator('[data-cam="highlight"]').first();
-    const popup = routePage.locator('body > div', {
-      has: routePage.getByText('Displayed:'),
-    });
+    const cam = routePage.getByText('#4', { exact: true }).first();
+    const popup = routePage.getByRole('tooltip');
     const halfHeight = routePage.viewportSize()!.height / 2;
 
     // Near the top of the window: opens below.

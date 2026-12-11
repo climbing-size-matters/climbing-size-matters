@@ -22,6 +22,8 @@ export default function ComparisonPopup({ id }: ComparisonPopupProps) {
     });
   }, [displayCam]);
 
+  if (!displayCam) return null;
+
   return (
     <div
       style={{
@@ -36,98 +38,46 @@ export default function ComparisonPopup({ id }: ComparisonPopupProps) {
         width: '100%',
       }}
     >
-      {displayCam && (
-        <div>
-          {/* Displayed Cam Info */}
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              flexWrap: 'wrap',
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px',
-              }}
-            >
-              <div style={{ fontWeight: 'bold' }}>Displayed:</div>
-              {ownsCam && '(Got it!)'}
-            </div>
-            <div
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                gap: '4px',
-              }}
-            >
-              <div
-                style={{
-                  height: '12px',
-                  width: '12px',
-                  borderRadius: '2px',
-                  border: '1px solid black',
-                  backgroundColor: displayCam.color,
-                }}
-              ></div>
-              <div>{displayCam.name}</div>
-              <div>
-                {
-                  database.brands.find(
-                    (brand) => brand.id === displayCam?.brand_id
-                  )?.name
-                }
-              </div>
-              <div>
-                {
-                  database.models.find(
-                    (model) => model.id === displayCam?.model_id
-                  )?.name
-                }
-              </div>
-            </div>
-            {/* User Cam Info */}
-            <div style={{ fontWeight: 'bold' }}>My comparable gear:</div>
-            {camsInRange.map((cam) => (
-              <div
-                key={cam.id}
-                style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                  gap: '4px',
-                }}
-              >
-                <div
-                  style={{
-                    height: '12px',
-                    width: '12px',
-                    borderRadius: '2px',
-                    border: '1px solid black',
-                    backgroundColor: cam.color,
-                  }}
-                ></div>
-                <div>{cam.name}</div>
-                <div>
-                  {
-                    database.brands.find((brand) => brand.id === cam?.brand_id)
-                      ?.name
-                  }
-                </div>
-                <div>
-                  {
-                    database.models.find((model) => model.id === cam?.model_id)
-                      ?.name
-                  }
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+        <div style={{ fontWeight: 'bold' }}>Displayed:</div>
+        {ownsCam && '(Got it!)'}
+      </div>
+      <CamRow cam={displayCam} />
+      <div style={{ fontWeight: 'bold' }}>My comparable gear:</div>
+      {camsInRange.map((cam) => (
+        <CamRow key={cam.id} cam={cam} />
+      ))}
+    </div>
+  );
+}
+
+// A color swatch, then the cam's name, brand and model
+function CamRow({ cam }: { cam: Cam }) {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: '4px',
+      }}
+    >
+      <div
+        style={{
+          height: '12px',
+          width: '12px',
+          borderRadius: '2px',
+          border: '1px solid black',
+          backgroundColor: cam.color,
+        }}
+      ></div>
+      <div>{cam.name}</div>
+      <div>
+        {database.brands.find((brand) => brand.id === cam.brand_id)?.name}
+      </div>
+      <div>
+        {database.models.find((model) => model.id === cam.model_id)?.name}
+      </div>
     </div>
   );
 }

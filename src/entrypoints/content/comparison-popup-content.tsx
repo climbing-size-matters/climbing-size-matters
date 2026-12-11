@@ -30,15 +30,16 @@ export default function ComparisonPopup({ id }: ComparisonPopupProps) {
   return (
     <div
       style={{
-        position: 'absolute',
         backgroundColor: 'white',
         padding: '1rem',
         borderRadius: '0.5rem',
         boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-        zIndex: 50,
         border: '1px solid #d1d5db',
-        height: '100%',
-        width: '100%',
+        // Fit the container's max height, which create-comparison-popup sets
+        // to the room available, and scroll beyond it
+        boxSizing: 'border-box',
+        maxHeight: 'inherit',
+        overflowY: 'auto',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>

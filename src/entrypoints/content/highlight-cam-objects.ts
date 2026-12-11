@@ -1,4 +1,8 @@
 import { database } from '../../cam-database/database';
+import {
+  showComparisonPopup,
+  hideComparisonPopup,
+} from './create-comparison-popup';
 
 function escapeHtml(text: string): string {
   return text
@@ -32,6 +36,21 @@ function searchForCams(element: Node): void {
     highlightedNode.innerHTML = highlightedHTML;
 
     (element as Text).replaceWith(highlightedNode);
+
+    // Add event listeners to highlighted nodes for hover events
+    highlightedNode
+      .querySelectorAll('[data-cam="highlight"]')
+      .forEach((node) => {
+        const element = node as HTMLElement;
+
+        element.addEventListener('mouseenter', () => {
+          showComparisonPopup(element);
+        });
+
+        element.addEventListener('mouseleave', () => {
+          hideComparisonPopup();
+        });
+      });
   }
 }
 

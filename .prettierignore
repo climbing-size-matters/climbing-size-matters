@@ -22,3 +22,6 @@ skills-lock.json
 # Playwright test output
 test-results
 playwright-report
+
+# saved pages used as e2e fixtures, kept as saved
+e2e/pages

@@ -69,7 +69,7 @@ export default function Inventory({ navigateToUpdateGear }: InventoryProps) {
           <div className="flex flex-col w-full py-4" key={index}>
             {/* Accordion Header */}
             <div
-              className="flex justify-between items-center text-sm px-2 border rounded-sm border-red-700 cursor-pointer"
+              className="flex justify-between items-center text-sm px-2 border rounded-xs border-red-700 cursor-pointer"
               onClick={() => toggleAccordion(index)}
             >
               <div className="flex items-start">
@@ -99,7 +99,7 @@ export default function Inventory({ navigateToUpdateGear }: InventoryProps) {
                     key={camIndex}
                   >
                     <div
-                      className="h-3 w-3 rounded-sm border border-black mr-1"
+                      className="h-3 w-3 rounded-xs border border-black mr-1"
                       style={{
                         backgroundColor: cam.color,
                       }}

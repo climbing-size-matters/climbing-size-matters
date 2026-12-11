@@ -10,19 +10,22 @@ type ComparisonPopupProps = {
 
 export default function ComparisonPopup({ id }: ComparisonPopupProps) {
   const displayCam = database.cams.find((cam) => cam.id === id);
-  const [camsInRange, setCamsInRange] = useState<Cam[]>([]);
-  const [ownsCam, setOwnsCam] = useState<boolean>(false);
+  // Cam ids in the user's inventory, undefined until loaded
+  const [inventoryIds, setInventoryIds] = useState<string[]>();
 
   useEffect(() => {
-    if (!displayCam) return;
-    inventoryItem.getValue().then((ids) => {
-      const inventory = database.cams.filter((cam) => ids.includes(cam.id));
-      setCamsInRange(findComparableCams(displayCam, inventory));
-      setOwnsCam(ids.includes(displayCam.id));
-    });
-  }, [displayCam]);
+    inventoryItem.getValue().then(setInventoryIds);
+  }, []);
 
-  if (!displayCam) return null;
+  // Render nothing until the inventory has loaded, so the empty
+  // messages don't flash
+  if (!displayCam || !inventoryIds) return null;
+
+  const inventory = database.cams.filter((cam) =>
+    inventoryIds.includes(cam.id)
+  );
+  const camsInRange = findComparableCams(displayCam, inventory);
+  const ownsCam = inventoryIds.includes(displayCam.id);
 
   return (
     <div
@@ -44,9 +47,15 @@ export default function ComparisonPopup({ id }: ComparisonPopupProps) {
       </div>
       <CamRow cam={displayCam} />
       <div style={{ fontWeight: 'bold' }}>My comparable gear:</div>
-      {camsInRange.map((cam) => (
-        <CamRow key={cam.id} cam={cam} />
-      ))}
+      {inventory.length === 0 ? (
+        <div>
+          Add your gear from the extension&apos;s toolbar popup to compare.
+        </div>
+      ) : camsInRange.length === 0 ? (
+        <div>None of your gear is a similar size.</div>
+      ) : (
+        camsInRange.map((cam) => <CamRow key={cam.id} cam={cam} />)
+      )}
     </div>
   );
 }

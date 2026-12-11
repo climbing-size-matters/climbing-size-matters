@@ -33,9 +33,14 @@ Currently we have uploaded an item under the Climbing Size Matters group publish
 It needs to go through review after it gets submitted.
 
 #### Publish Automatically
-This currently isn't set up yet, but we have set up the pre-requisites.
+This currently isn't set up yet, but we have set up the pre-requisites, including
+- a GCP project with the [Chrome Web Store API enabled](https://console.cloud.google.com/apis/api/chromewebstore.googleapis.com/metrics?project=climbing-size-matters)
+- a service account linked to the Chrome Web Store item (`github-actions@climbing-size-matters.iam.gserviceaccount.com`)
+- a github secret `CHROME_SERVICE_ACCOUNT_JSON` storing it
 
-We have a GCP project with the [Chrome Web Store API enabled](https://console.cloud.google.com/apis/api/chromewebstore.googleapis.com/metrics?project=climbing-size-matters).
+For more in-depth coverage of the configuration, see
+[publishing-chrome-configuration.md](publishing-chrome-configuration.md).
+
 Eventually we will want to automate the publication in a CD pipeline using the
 [Chrome Web Store Publish API](https://developer.chrome.com/docs/webstore/using-api).
 

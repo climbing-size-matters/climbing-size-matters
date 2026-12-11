@@ -60,7 +60,7 @@ export default function UpdateGear({ navigateToInventory }: UpdateGearProps) {
           id="brand"
           value={formState.brand}
           onChange={handleFormChange}
-          className="mt-1 p-1 w-full rounded-sm border border-gray-200 focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+          className="mt-1 p-1 w-full rounded-xs border border-gray-200 focus:border-indigo-500 focus:ring-indigo-500 text-sm"
         >
           <option value="">--</option>
           {database.brands.map((brand) => (
@@ -83,7 +83,7 @@ export default function UpdateGear({ navigateToInventory }: UpdateGearProps) {
             id="model"
             value={formState.model}
             onChange={handleFormChange}
-            className="mt-1 p-1 w-full rounded-sm border border-gray-200 focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+            className="mt-1 p-1 w-full rounded-xs border border-gray-200 focus:border-indigo-500 focus:ring-indigo-500 text-sm"
           >
             <option value="">--</option>
             {(
@@ -126,7 +126,7 @@ export default function UpdateGear({ navigateToInventory }: UpdateGearProps) {
                   {cam.name}
                 </label>
                 <div
-                  className="h-3 w-3 rounded-sm border border-black"
+                  className="h-3 w-3 rounded-xs border border-black"
                   style={{ backgroundColor: cam.color }}
                 ></div>
               </div>

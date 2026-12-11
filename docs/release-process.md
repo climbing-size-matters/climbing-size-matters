@@ -47,7 +47,7 @@ We follow [trunk-based development](https://trunkbaseddevelopment.com/) and rele
     git tag vX.Y.Z
     git push origin vX.Y.Z
     pnpm zip
-    gh release create vX.Y.Z dist/climbing-size-matters-X.Y.Z-chrome.zip
+    gh release create vX.Y.Z dist/climbing-size-matters-X.Y.Z-chrome.zip --generate-notes
     ```
 
 Patch releases work the same way: the next patch version, released from `main`.

@@ -1,0 +1,12 @@
+# pnpm settings. Not a workspace: since pnpm 11, settings only go here
+allowedDeprecatedVersions:
+  eslint: 9.39.4
+  whatwg-encoding: 3.1.1
+# use exact versions
+savePrefix: ''
+# TODO: remove after 2026-12-11 19:51 UTC, when these pass the 1-day minimumReleaseAge
+minimumReleaseAgeExclude:
+  - '@playwright/test@1.66.0'
+  - '@testing-library/user-event@14.6.15'
+  - playwright-core@1.66.0
+  - playwright@1.66.0

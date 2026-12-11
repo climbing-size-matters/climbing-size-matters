@@ -22,7 +22,7 @@
   "license": "MIT",
   "author": "Louis Brann, Eric Warren",
   "main": "content-script.js",
-  "packageManager": "pnpm@10.34.10",
+  "packageManager": "pnpm@11.29.1",
   "scripts": {
     "dev": "wxt",
     "dev:firefox": "wxt -b firefox",
@@ -78,11 +78,5 @@
   "dependencies": {
     "react": "19.3.1",
     "react-dom": "19.3.1"
-  },
-  "pnpm": {
-    "allowedDeprecatedVersions": {
-      "eslint": "9.39.4",
-      "whatwg-encoding": "3.1.1"
-    }
   }
 }

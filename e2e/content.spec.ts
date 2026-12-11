@@ -47,12 +47,16 @@ test.describe('comparison popup', () => {
     const popup = routePage.locator('body > div', {
       has: routePage.getByText('Displayed:'),
     });
+    const halfHeight = routePage.viewportSize()!.height / 2;
 
-    // Near the top of the window: opens below
+    // Near the top of the window: opens below.
+    // hover() can scroll the cam again (e.g. from under a fixed header),
+    // so check where the cam is after hovering
     await cam.evaluate((el) => el.scrollIntoView({ block: 'start' }));
     await cam.hover();
-    await expect(popup).toBeInViewport({ ratio: 1 });
     const camBoxTop = (await cam.boundingBox())!;
+    expect(camBoxTop.y).toBeLessThan(halfHeight);
+    await expect(popup).toBeInViewport({ ratio: 1 });
     expect((await popup.boundingBox())!.y).toBeGreaterThanOrEqual(
       camBoxTop.y + camBoxTop.height
     );
@@ -61,10 +65,10 @@ test.describe('comparison popup', () => {
     await routePage.mouse.move(0, 0);
     await cam.evaluate((el) => el.scrollIntoView({ block: 'end' }));
     await cam.hover();
+    const camBoxBottom = (await cam.boundingBox())!;
+    expect(camBoxBottom.y).toBeGreaterThan(halfHeight);
     await expect(popup).toBeInViewport({ ratio: 1 });
     const popupBox = (await popup.boundingBox())!;
-    expect(popupBox.y + popupBox.height).toBeLessThanOrEqual(
-      (await cam.boundingBox())!.y
-    );
+    expect(popupBox.y + popupBox.height).toBeLessThanOrEqual(camBoxBottom.y);
   });
 });

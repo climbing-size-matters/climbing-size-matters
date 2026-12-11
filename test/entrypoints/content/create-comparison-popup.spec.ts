@@ -24,11 +24,6 @@ describe('comparison popup', () => {
     return highlight;
   }
 
-  // The popup's container, which create-comparison-popup adds to the body
-  function getPopupContainer(): HTMLElement {
-    return document.body.lastElementChild as HTMLElement;
-  }
-
   // Put the highlight at the given distance from the top of the window
   function placeAt(highlight: HTMLElement, top: number): void {
     highlight.getBoundingClientRect = () => new DOMRect(100, top, 50, 20);
@@ -69,7 +64,9 @@ describe('comparison popup', () => {
 
     sixMc.dispatchEvent(new MouseEvent('mouseenter'));
 
-    expect(getPopupContainer().style.transform).toBe('translate(-50%, -100%)');
+    expect(screen.getByRole('tooltip').style.transform).toBe(
+      'translate(-50%, -100%)'
+    );
   });
 
   it('opens below a cam near the top of the window', () => {
@@ -78,6 +75,8 @@ describe('comparison popup', () => {
 
     sixMc.dispatchEvent(new MouseEvent('mouseenter'));
 
-    expect(getPopupContainer().style.transform).toBe('translate(-50%, 0)');
+    expect(screen.getByRole('tooltip').style.transform).toBe(
+      'translate(-50%, 0)'
+    );
   });
 });

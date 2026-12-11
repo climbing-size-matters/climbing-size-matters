@@ -1,76 +1,68 @@
-import path from 'path';
 import { test, expect } from './fixtures';
-import type { Page } from '@playwright/test';
 
-// A saved copy of this route page, with its scripts removed, is served in
-// place of the live site. Every other request is blocked, so the test
-// runs offline. Its Protection section mentions "#4" (BD C4 #4) twice
-const routeUrl = 'https://www.mountainproject.com/route/105732422/epinephrine';
-const routePage = path.resolve('e2e/pages/epinephrine.html');
+// The saved Epinephrine page's Protection section mentions "#4" twice:
+// "Set of cams from fingers to #4" and "bigger than a #4 camalot"
+test('highlights cams on a route page', async ({ routePage }) => {
+  const highlights = routePage.locator('[data-cam="highlight"]');
 
-test.beforeEach(async ({ context, popup }) => {
-  await popup.evaluate(() =>
-    chrome.storage.local.set({ inventory: ['four_c4'] })
-  );
-  await context.route(/^https?:\/\//, (route) =>
-    route.request().url() === routeUrl
-      ? route.fulfill({ path: routePage, contentType: 'text/html' })
-      : route.abort()
-  );
+  await expect(highlights).toHaveText(['#4', '#4']);
+  for (const highlight of await highlights.all()) {
+    // BD C4 #4's color (gray)
+    await expect(highlight).toHaveCSS('background-color', 'rgb(155, 161, 183)');
+  }
 });
 
-async function openRoutePage(page: Page): Promise<void> {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto(routeUrl);
-}
-
-test('hovering a cam shows it in a popup, leaving hides it', async ({
-  context,
-}) => {
-  const page = await context.newPage();
-  await openRoutePage(page);
-  const cam = page.locator('[data-cam="highlight"]').first();
-
-  await cam.hover();
-  await expect(page.getByText('Displayed:')).toBeVisible();
-  await expect(page.getByText('C4 (2019)')).toBeVisible();
-  // four_c4 is in the inventory
-  await expect(page.getByText('(Got it!)')).toBeVisible();
-  // No other model is within 25% of a C4 #4
-  await expect(
-    page.getByText('None of your gear is a similar size.')
-  ).toBeVisible();
-
-  await page.mouse.move(0, 0);
-  await expect(page.getByText('Displayed:')).toHaveCount(0);
-});
-
-test('the popup opens on the side of the cam with more room', async ({
-  context,
-}) => {
-  const page = await context.newPage();
-  await openRoutePage(page);
-  const cam = page.locator('[data-cam="highlight"]').first();
-  const popup = page.locator('body > div', {
-    has: page.getByText('Displayed:'),
+test.describe('comparison popup', () => {
+  test.beforeEach(async ({ popup }) => {
+    await popup.evaluate(() =>
+      chrome.storage.local.set({ inventory: ['four_c4'] })
+    );
   });
 
-  // Near the top of the window: opens below
-  await cam.evaluate((el) => el.scrollIntoView({ block: 'start' }));
-  await cam.hover();
-  await expect(popup).toBeInViewport({ ratio: 1 });
-  const camBoxTop = (await cam.boundingBox())!;
-  expect((await popup.boundingBox())!.y).toBeGreaterThanOrEqual(
-    camBoxTop.y + camBoxTop.height
-  );
+  test('hovering a cam shows it in a popup, leaving hides it', async ({
+    routePage,
+  }) => {
+    const cam = routePage.locator('[data-cam="highlight"]').first();
 
-  // Near the bottom of the window: opens above
-  await page.mouse.move(0, 0);
-  await cam.evaluate((el) => el.scrollIntoView({ block: 'end' }));
-  await cam.hover();
-  await expect(popup).toBeInViewport({ ratio: 1 });
-  const popupBox = (await popup.boundingBox())!;
-  expect(popupBox.y + popupBox.height).toBeLessThanOrEqual(
-    (await cam.boundingBox())!.y
-  );
+    await cam.hover();
+    await expect(routePage.getByText('Displayed:')).toBeVisible();
+    await expect(routePage.getByText('C4 (2019)')).toBeVisible();
+    // four_c4 is in the inventory
+    await expect(routePage.getByText('(Got it!)')).toBeVisible();
+    // No other model is within 25% of a C4 #4
+    await expect(
+      routePage.getByText('None of your gear is a similar size.')
+    ).toBeVisible();
+
+    await routePage.mouse.move(0, 0);
+    await expect(routePage.getByText('Displayed:')).toHaveCount(0);
+  });
+
+  test('the popup opens on the side of the cam with more room', async ({
+    routePage,
+  }) => {
+    const cam = routePage.locator('[data-cam="highlight"]').first();
+    const popup = routePage.locator('body > div', {
+      has: routePage.getByText('Displayed:'),
+    });
+
+    // Near the top of the window: opens below
+    await cam.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await cam.hover();
+    await expect(popup).toBeInViewport({ ratio: 1 });
+    const camBoxTop = (await cam.boundingBox())!;
+    expect((await popup.boundingBox())!.y).toBeGreaterThanOrEqual(
+      camBoxTop.y + camBoxTop.height
+    );
+
+    // Near the bottom of the window: opens above
+    await routePage.mouse.move(0, 0);
+    await cam.evaluate((el) => el.scrollIntoView({ block: 'end' }));
+    await cam.hover();
+    await expect(popup).toBeInViewport({ ratio: 1 });
+    const popupBox = (await popup.boundingBox())!;
+    expect(popupBox.y + popupBox.height).toBeLessThanOrEqual(
+      (await cam.boundingBox())!.y
+    );
+  });
 });

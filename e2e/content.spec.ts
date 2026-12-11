@@ -11,3 +11,58 @@ test('highlights cams on a route page', async ({ routePage }) => {
     await expect(highlight).toHaveCSS('background-color', 'rgb(155, 161, 183)');
   }
 });
+
+test.describe('comparison popup', () => {
+  test.beforeEach(async ({ popup }) => {
+    await popup.evaluate(() =>
+      chrome.storage.local.set({ inventory: ['four_c4'] })
+    );
+  });
+
+  test('hovering a cam shows it in a popup, leaving hides it', async ({
+    routePage,
+  }) => {
+    const cam = routePage.locator('[data-cam="highlight"]').first();
+
+    await cam.hover();
+    await expect(routePage.getByText('Displayed:')).toBeVisible();
+    await expect(routePage.getByText('C4 (2019)')).toBeVisible();
+    // four_c4 is in the inventory
+    await expect(routePage.getByText('(Got it!)')).toBeVisible();
+    // No other model is within 25% of a C4 #4
+    await expect(
+      routePage.getByText('None of your gear is a similar size.')
+    ).toBeVisible();
+
+    await routePage.mouse.move(0, 0);
+    await expect(routePage.getByText('Displayed:')).toHaveCount(0);
+  });
+
+  test('the popup opens on the side of the cam with more room', async ({
+    routePage,
+  }) => {
+    const cam = routePage.locator('[data-cam="highlight"]').first();
+    const popup = routePage.locator('body > div', {
+      has: routePage.getByText('Displayed:'),
+    });
+
+    // Near the top of the window: opens below
+    await cam.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await cam.hover();
+    await expect(popup).toBeInViewport({ ratio: 1 });
+    const camBoxTop = (await cam.boundingBox())!;
+    expect((await popup.boundingBox())!.y).toBeGreaterThanOrEqual(
+      camBoxTop.y + camBoxTop.height
+    );
+
+    // Near the bottom of the window: opens above
+    await routePage.mouse.move(0, 0);
+    await cam.evaluate((el) => el.scrollIntoView({ block: 'end' }));
+    await cam.hover();
+    await expect(popup).toBeInViewport({ ratio: 1 });
+    const popupBox = (await popup.boundingBox())!;
+    expect(popupBox.y + popupBox.height).toBeLessThanOrEqual(
+      (await cam.boundingBox())!.y
+    );
+  });
+});

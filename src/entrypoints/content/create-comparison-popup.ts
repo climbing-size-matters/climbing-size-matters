@@ -1,52 +1,52 @@
 import ComparisonPopup from './comparison-popup-content';
 import React from 'react';
-import { createRoot } from 'react-dom/client';
-import { database } from '../../cam-database/database';
+import { createRoot, type Root } from 'react-dom/client';
+
+const popupWidth = 300;
+// Space between the cam and the popup, and between the popup and the window edge
+const gap = 10;
 
 let popupContainer: HTMLElement | null = null;
-let id: string = '';
+let root: Root | null = null;
 
 function showComparisonPopup(targetElement: HTMLElement): void {
-  // Get the cam ID corresponding to the HTML element
-  for (const cam of database.cams) {
-    if (new RegExp(cam.regex).test(targetElement.innerText)) {
-      id = cam.id;
-      break;
-    }
-  }
-  // Get the position and dimensions of the target element
+  // Only one popup at a time, e.g. when hovering nested highlights
+  hideComparisonPopup();
+
+  // Set on the highlight span by highlightCams
+  const id = targetElement.dataset.camId ?? '';
   const rect = targetElement.getBoundingClientRect();
 
-  // Create a container for the React popup
+  // Open on whichever side of the cam has more room, and fit in that room
+  const roomAbove = rect.top - 2 * gap;
+  const roomBelow = window.innerHeight - rect.bottom - 2 * gap;
+  const above = roomAbove > roomBelow;
+
   popupContainer = document.createElement('div');
   popupContainer.style.position = 'absolute';
   popupContainer.style.zIndex = '1000';
+  popupContainer.style.width = `${popupWidth}px`;
+  popupContainer.style.maxHeight = `${Math.max(above ? roomAbove : roomBelow, 0)}px`;
+  // Centered on the cam. When above, translate up by the popup's own height,
+  // so its bottom edge sits just above the cam whatever its height
+  popupContainer.style.left = `${window.scrollX + rect.left + rect.width / 2}px`;
+  popupContainer.style.top = above
+    ? `${window.scrollY + rect.top - gap}px`
+    : `${window.scrollY + rect.bottom + gap}px`;
+  popupContainer.style.transform = above
+    ? 'translate(-50%, -100%)'
+    : 'translate(-50%, 0)';
   document.body.appendChild(popupContainer);
 
-  // Render React popup component
-  const root = createRoot(popupContainer);
+  root = createRoot(popupContainer);
   root.render(React.createElement(ComparisonPopup, { id }));
-
-  // Calculate the position for the popup
-  const popupWidth = 300; // Approximate width of the popup (adjust as needed)
-  const popupHeight = 200; // Approximate height of the popup (adjust as needed)
-
-  // Position the popup so its bottom center is just above the center of the highlightedNode
-  const top = window.scrollY + rect.top - popupHeight - 10;
-  const left = window.scrollX + rect.left + rect.width / 2 - popupWidth / 2;
-
-  // Apply the calculated position
-  popupContainer.style.top = `${top}px`;
-  popupContainer.style.left = `${left}px`;
-  popupContainer.style.height = `${popupHeight}px`;
-  popupContainer.style.width = `${popupWidth}px`;
 }
 
 function hideComparisonPopup(): void {
-  if (popupContainer) {
-    popupContainer.remove();
-    popupContainer = null;
-  }
+  root?.unmount();
+  root = null;
+  popupContainer?.remove();
+  popupContainer = null;
 }
 
 export { showComparisonPopup, hideComparisonPopup };

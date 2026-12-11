@@ -15,10 +15,10 @@ function escapeHtml(text: string): string {
 function highlightCams(text: string): string {
   text = escapeHtml(text);
   for (const cam of database.cams) {
-    const { regex, color } = cam;
+    const { id, regex, color } = cam;
     text = text.replace(
       regex,
-      `<span data-cam='highlight' style='background-color:${color}; border-radius: 10%; padding: 2px;'>$&</span>`
+      `<span data-cam='highlight' data-cam-id='${id}' style='background-color:${color}; border-radius: 10%; padding: 2px;'>$&</span>`
     );
   }
   return text;

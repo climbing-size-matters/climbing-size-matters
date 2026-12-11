@@ -30,6 +30,11 @@ describe('higlightCams', () => {
     expect(highlightCams('<img src=x onerror=alert(1)>')).not.toContain('<img');
   });
 
+  it("marks each highlight with the cam's id", () => {
+    expect(highlightCams('blue bd')).toContain("data-cam-id='zero_three_c4'");
+    expect(highlightCams('6 mc')).toContain("data-cam-id='six_mc'");
+  });
+
   describe('bd c4', () => {
     describe('finds', () => {
       it('colors', () => {

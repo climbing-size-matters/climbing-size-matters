@@ -1,42 +1,53 @@
 import { defineConfig } from 'wxt';
+import tailwindcss from 'tailwindcss';
 
 // See https://wxt.dev/api/config.html
 export default defineConfig({
-    extensionApi: 'chrome',
-    srcDir: 'src',
-    outDir: 'dist',
-    manifest: {
-        name: 'Climbing Size Matters',
-        version: '0.1.0',
-        manifest_version: 3,
-        description: 'To help people display MP sizes',
-        permissions: ['storage'],
-        host_permissions: ['*://www.mountainproject.com/*'],
-        icons: {
-            16: '/icon/cams16.png',
-            32: '/icon/cams32.png',
-            48: '/icon/cams48.png',
-            128: '/icon/cams128.png',
+  srcDir: 'src',
+  publicDir: 'src/public',
+  outDir: 'dist',
+  // originally adapted from a plain chrome mainfest json,
+  // this now has been adapted to the WXT framework, meaning
+  // the following are omitted here and automatically
+  // discovered based on filepath:
+  // - popup
+  // - content scripts
+  // - icons
+  manifest: ({ browser }) => ({
+    name: 'Climbing Size Matters',
+    description: 'To help people display MP sizes',
+    permissions: ['storage'],
+    host_permissions: ['*://www.mountainproject.com/*'],
+    ...(browser === 'firefox' && {
+      browser_specific_settings: {
+        gecko: {
+          id: 'climbing-size-matters@googlegroups.com',
+          data_collection_permissions: { required: ['none'] },
         },
-        action: {
-            default_popup: 'popup.html',
-        },
-        content_scripts: [
-            {
-                matches: ['*://www.mountainproject.com/*'],
-                js: ['content-scripts/esm-loader.js'],
-            },
-        ],
-        web_accessible_resources: [
-            {
-                resources: ['styles.css'], // Path to the CSS file in the `dist` directory
-                matches: ['*://www.mountainproject.com/*'], // URLs where the CSS can be accessed
-            },
-        ],
+      },
+    }),
+  }),
+  // fixed debugging port so `playwright-cli attach --cdp=http://localhost:9222`
+  // can drive the browser that `pnpm dev` opens
+  webExt: {
+    chromiumArgs: ['--remote-debugging-port=9222'],
+  },
+  imports: {
+    eslintrc: {
+      enabled: 9,
     },
-    imports: {
-        eslintrc: {
-            enabled: 9,
-        },
+  },
+  vite: () => ({
+    // because we use `dist` instead of `.output` (the WXT default)
+    // ; (Vite by default ignores dot-prefixed directories, so we wouldn't need it if we used `.output`) ;
+    // we narrow it's search to `src` to avoid detecting build artifacts in `dist`
+    optimizeDeps: {
+      entries: ['src/**/*.html'],
     },
+    css: {
+      postcss: {
+        plugins: [tailwindcss()],
+      },
+    },
+  }),
 });

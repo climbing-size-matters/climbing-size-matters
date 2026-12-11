@@ -18,3 +18,18 @@ coverage
 .vscode/*
 !.vscode/extensions.json
 .DS_Store
+
+# Agent: personal, not shared
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Agent skills: install with `npx skills install` (see AGENTS.md)
+.agents/
+.claude/skills/
+
+# Playwright CLI snapshots
+.playwright-cli/
+
+# Playwright test output
+test-results/
+playwright-report/

@@ -1,19 +1,13 @@
 import ComparisonPopup from './comparison-popup-content';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { database } from '../../cam-database/database';
 
 let popupContainer: HTMLElement | null = null;
-let id: string = '';
 
 function showComparisonPopup(targetElement: HTMLElement): void {
-  // Get the cam ID corresponding to the HTML element
-  for (const cam of database.cams) {
-    if (new RegExp(cam.regex).test(targetElement.innerText)) {
-      id = cam.id;
-      break;
-    }
-  }
+  // Set on the highlight span by highlightCams
+  const id = targetElement.dataset.camId ?? '';
+
   // Get the position and dimensions of the target element
   const rect = targetElement.getBoundingClientRect();
 

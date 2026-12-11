@@ -10,15 +10,34 @@ import path from 'path';
 
 const pathToExtension = path.resolve('dist/chrome-mv3');
 
-// A saved copy of this route page, with its scripts removed
 const routeUrl = 'https://www.mountainproject.com/route/105732422/epinephrine';
-const routePagePath = path.resolve('e2e/pages/epinephrine.html');
+const forumUrl =
+  'https://www.mountainproject.com/forum/topic/202787971/dmm-dragon-3-and-dragon-3-air';
+const areaUrl = 'https://www.mountainproject.com/area/105833395/half-dome';
+
+// Saved copies of these pages, with their scripts removed
+const savedPages: Record<string, string> = {
+  [routeUrl]: 'e2e/pages/route-epinephrine.html',
+  [forumUrl]: 'e2e/pages/forum-dmm.html',
+  [areaUrl]: 'e2e/pages/area-half-dome.html',
+};
+
+// Opens a saved page in a new tab at its real URL, so the content script
+// runs on it
+async function openSavedPage(context: BrowserContext, url: string) {
+  const page = await context.newPage();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(url);
+  return page;
+}
 
 export const test = base.extend<{
   context: BrowserContext;
   extensionId: string;
   popup: Page;
   routePage: Page;
+  forumPage: Page;
+  areaPage: Page;
 }>({
   // Playwright requires the destructuring pattern, even when empty
   // eslint-disable-next-line no-empty-pattern
@@ -30,6 +49,17 @@ export const test = base.extend<{
         `--disable-extensions-except=${pathToExtension}`,
         `--load-extension=${pathToExtension}`,
       ],
+    });
+    // Serve the saved pages and block every other request, so tests run
+    // offline
+    await context.route(/^https?:\/\//, (route) => {
+      const savedPage = savedPages[route.request().url()];
+      return savedPage
+        ? route.fulfill({
+            path: path.resolve(savedPage),
+            contentType: 'text/html',
+          })
+        : route.abort();
     });
     await use(context);
     await context.close();
@@ -55,18 +85,14 @@ export const test = base.extend<{
     await use(page);
     expect(errors).toEqual([]);
   },
-  // The saved route page, opened in a tab at its real URL so the content
-  // script runs on it. Every other request is blocked, so it runs offline
   routePage: async ({ context }, use) => {
-    await context.route(/^https?:\/\//, (route) =>
-      route.request().url() === routeUrl
-        ? route.fulfill({ path: routePagePath, contentType: 'text/html' })
-        : route.abort()
-    );
-    const page = await context.newPage();
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto(routeUrl);
-    await use(page);
+    await use(await openSavedPage(context, routeUrl));
+  },
+  forumPage: async ({ context }, use) => {
+    await use(await openSavedPage(context, forumUrl));
+  },
+  areaPage: async ({ context }, use) => {
+    await use(await openSavedPage(context, areaUrl));
   },
 });
 

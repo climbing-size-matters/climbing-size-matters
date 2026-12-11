@@ -12,6 +12,37 @@ test('highlights cams on a route page', async ({ routePage }) => {
   }
 });
 
+// The saved forum thread's first reply: "Makes me want the #6 to carry up
+// every climb"
+test('highlights cams in forum posts, and hovering one shows it', async ({
+  forumPage,
+}) => {
+  const cam = forumPage.getByText('#6', { exact: true });
+  const popup = forumPage.getByRole('tooltip');
+
+  // BD C4 #6's color (green)
+  await expect(cam).toHaveCSS('background-color', 'rgb(0, 158, 58)');
+  await cam.hover();
+  await expect(popup.getByText('#6')).toBeVisible();
+  await expect(popup.getByText('C4 (2019)')).toBeVisible();
+});
+
+// Mountain Project loads comments after the page. The saved page has no
+// scripts, so add one the way the site would
+test('highlights cams in comments that load later', async ({ areaPage }) => {
+  await areaPage.locator('.comment-list').evaluate((list) => {
+    const comment = document.createElement('div');
+    comment.textContent = 'Bring a #2 for the Zigzags.';
+    list.append(comment);
+  });
+
+  // BD C4 #2's color (yellow)
+  await expect(areaPage.getByText('#2', { exact: true })).toHaveCSS(
+    'background-color',
+    'rgb(232, 199, 14)'
+  );
+});
+
 test.describe('comparison popup', () => {
   test.beforeEach(async ({ popup }) => {
     await popup.getByRole('button', { name: 'Update Gear' }).click();

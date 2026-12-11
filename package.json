@@ -11,13 +11,13 @@
     "gear",
     "mountainproject"
   ],
-  "homepage": "https://github.com/louis-brann/climbing-size-matters#readme",
+  "homepage": "https://github.com/climbing-size-matters/climbing-size-matters#readme",
   "bugs": {
-    "url": "https://github.com/louis-brann/climbing-size-matters/issues"
+    "url": "https://github.com/climbing-size-matters/climbing-size-matters/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/louis-brann/climbing-size-matters.git"
+    "url": "git+https://github.com/climbing-size-matters/climbing-size-matters.git"
   },
   "license": "MIT",
   "author": "Louis Brann, Eric Warren",

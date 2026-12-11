@@ -22,7 +22,7 @@
   "license": "MIT",
   "author": "Louis Brann, Eric Warren",
   "main": "content-script.js",
-  "packageManager": "pnpm@11.29.1",
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
     "dev": "wxt",
     "dev:firefox": "wxt -b firefox",

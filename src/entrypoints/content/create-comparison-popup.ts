@@ -32,9 +32,13 @@ function showComparisonPopup(targetElement: HTMLElement): void {
   popupContainer.style.boxSizing = 'content-box';
   popupContainer.style[above ? 'paddingBottom' : 'paddingTop'] = `${gap}px`;
   popupContainer.style.maxHeight = `${Math.max(above ? roomAbove : roomBelow, 0)}px`;
-  // Centered on the cam. When above, translate up by the popup's own height,
-  // so its bottom edge sits on the cam whatever its height
-  popupContainer.style.left = `${window.scrollX + rect.left + rect.width / 2}px`;
+  const minCenter = gap + popupWidth / 2;
+  const maxCenter = document.documentElement.clientWidth - gap - popupWidth / 2;
+  const center = Math.max(
+    Math.min(rect.left + rect.width / 2, maxCenter),
+    minCenter
+  );
+  popupContainer.style.left = `${window.scrollX + center}px`;
   popupContainer.style.top = above
     ? `${window.scrollY + rect.top}px`
     : `${window.scrollY + rect.bottom}px`;

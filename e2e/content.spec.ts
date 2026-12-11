@@ -69,6 +69,19 @@ test.describe('comparison popup', () => {
     await expect(popup).toHaveCount(0);
   });
 
+  test('in a narrow window, the popup fits for every cam', async ({
+    routePage,
+  }) => {
+    const popup = routePage.getByRole('tooltip');
+
+    await routePage.setViewportSize({ width: 400, height: 800 });
+    for (const cam of await routePage.getByText('#4', { exact: true }).all()) {
+      await cam.hover();
+      await expect(popup).toBeInViewport({ ratio: 1 });
+      await routePage.mouse.move(0, 0);
+    }
+  });
+
   test('the popup opens on the side of the cam with more room', async ({
     routePage,
   }) => {

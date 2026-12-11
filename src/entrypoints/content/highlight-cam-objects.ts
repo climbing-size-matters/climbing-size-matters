@@ -2,6 +2,7 @@ import { database } from '../../cam-database/database';
 import {
   showComparisonPopup,
   hideComparisonPopup,
+  isInComparisonPopup,
 } from './create-comparison-popup';
 
 function escapeHtml(text: string): string {
@@ -47,8 +48,9 @@ function searchForCams(element: Node): void {
           showComparisonPopup(element);
         });
 
-        element.addEventListener('mouseleave', () => {
-          hideComparisonPopup();
+        // Keep the popup when the mouse moves onto it, so it can be scrolled
+        element.addEventListener('mouseleave', (event) => {
+          if (!isInComparisonPopup(event.relatedTarget)) hideComparisonPopup();
         });
       });
   }

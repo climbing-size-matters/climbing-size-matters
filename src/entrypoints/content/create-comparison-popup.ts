@@ -27,20 +27,30 @@ function showComparisonPopup(targetElement: HTMLElement): void {
   popupContainer.style.position = 'absolute';
   popupContainer.style.zIndex = '1000';
   popupContainer.style.width = `${popupWidth}px`;
+  // The gap to the cam is padding, not space, so the mouse stays on the
+  // popup while moving from the cam onto it
+  popupContainer.style.boxSizing = 'content-box';
+  popupContainer.style[above ? 'paddingBottom' : 'paddingTop'] = `${gap}px`;
   popupContainer.style.maxHeight = `${Math.max(above ? roomAbove : roomBelow, 0)}px`;
   // Centered on the cam. When above, translate up by the popup's own height,
-  // so its bottom edge sits just above the cam whatever its height
+  // so its bottom edge sits on the cam whatever its height
   popupContainer.style.left = `${window.scrollX + rect.left + rect.width / 2}px`;
   popupContainer.style.top = above
-    ? `${window.scrollY + rect.top - gap}px`
-    : `${window.scrollY + rect.bottom + gap}px`;
+    ? `${window.scrollY + rect.top}px`
+    : `${window.scrollY + rect.bottom}px`;
   popupContainer.style.transform = above
     ? 'translate(-50%, -100%)'
     : 'translate(-50%, 0)';
+  popupContainer.addEventListener('mouseleave', hideComparisonPopup);
   document.body.appendChild(popupContainer);
 
   root = createRoot(popupContainer);
   root.render(React.createElement(ComparisonPopup, { id }));
+}
+
+// Whether target is in the popup, e.g. the mouse moved from the cam onto it
+function isInComparisonPopup(target: EventTarget | null): boolean {
+  return target instanceof Node && !!popupContainer?.contains(target);
 }
 
 function hideComparisonPopup(): void {
@@ -50,4 +60,4 @@ function hideComparisonPopup(): void {
   popupContainer = null;
 }
 
-export { showComparisonPopup, hideComparisonPopup };
+export { showComparisonPopup, hideComparisonPopup, isInComparisonPopup };

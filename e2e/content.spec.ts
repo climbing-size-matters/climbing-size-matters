@@ -41,6 +41,34 @@ test.describe('comparison popup', () => {
     await expect(popup).toHaveCount(0);
   });
 
+  test('the mouse can move into the popup and scroll it', async ({
+    routePage,
+  }) => {
+    const cam = routePage.getByText('#4', { exact: true }).first();
+    const popup = routePage.getByRole('tooltip');
+    const lastLine = popup.getByText('None of your gear is a similar size.');
+
+    // Too short for the whole popup, so it scrolls
+    await routePage.setViewportSize({ width: 1280, height: 240 });
+    await cam.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await cam.hover();
+    await expect(lastLine).not.toBeInViewport({ ratio: 1 });
+
+    // Move across the space between the cam and the popup, then scroll
+    const popupBox = (await popup.boundingBox())!;
+    await routePage.mouse.move(
+      popupBox.x + popupBox.width / 2,
+      popupBox.y + popupBox.height / 2,
+      { steps: 10 }
+    );
+    await routePage.mouse.wheel(0, 200);
+    await expect(lastLine).toBeInViewport({ ratio: 1 });
+
+    // Leaving the popup hides it
+    await routePage.mouse.move(0, 0);
+    await expect(popup).toHaveCount(0);
+  });
+
   test('the popup opens on the side of the cam with more room', async ({
     routePage,
   }) => {

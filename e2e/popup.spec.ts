@@ -27,11 +27,13 @@ test('saved gear shows in the inventory and persists', async ({ popup }) => {
 
 // toBeInViewport also fails for items clipped by an inner scroll container
 test('long inventory: every cam is visible', async ({ popup }) => {
-  await popup.evaluate(
-    (ids) => chrome.storage.local.set({ inventory: ids }),
-    c4Cams.map((cam) => cam.id)
-  );
-  await popup.reload();
+  await popup.getByRole('button', { name: 'Update Gear' }).click();
+  await popup.getByLabel('Brand').selectOption('Black Diamond');
+  await popup.getByLabel('Model').selectOption('C4 (2019)');
+  for (const checkbox of await popup.getByRole('checkbox').all()) {
+    await checkbox.check();
+  }
+  await popup.getByRole('button', { name: 'Save' }).click();
   await popup.getByText('C4 (2019)').click();
 
   for (const cam of c4Cams) {

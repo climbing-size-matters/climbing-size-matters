@@ -14,9 +14,11 @@ test('highlights cams on a route page', async ({ routePage }) => {
 
 test.describe('comparison popup', () => {
   test.beforeEach(async ({ popup }) => {
-    await popup.evaluate(() =>
-      chrome.storage.local.set({ inventory: ['four_c4'] })
-    );
+    await popup.getByRole('button', { name: 'Update Gear' }).click();
+    await popup.getByLabel('Brand').selectOption('Black Diamond');
+    await popup.getByLabel('Model').selectOption('C4 (2019)');
+    await popup.getByLabel('#4', { exact: true }).check();
+    await popup.getByRole('button', { name: 'Save' }).click();
   });
 
   test('hovering a cam shows it in a popup, leaving hides it', async ({

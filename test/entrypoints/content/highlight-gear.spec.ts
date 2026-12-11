@@ -18,8 +18,10 @@ expect.extend({
 });
 
 declare module 'vitest' {
-  interface Assertion<T> {
-    toBeHighlightedWith: (color: string) => T;
+  // T is unused, but must match vitest's declaration of Matchers
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  interface Matchers<R, T> {
+    toBeHighlightedWith: (color: string) => R;
   }
 }
 
